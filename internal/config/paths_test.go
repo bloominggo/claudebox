@@ -71,7 +71,6 @@ func TestClaudeConfigDir(t *testing.T) {
 		t.Fatalf("expected path ending in .claude, got %q", dir)
 	}
 
-	// The directory should actually exist after the call.
 	info, err := os.Stat(dir)
 	if err != nil {
 		t.Fatalf("config dir does not exist: %v", err)
@@ -79,20 +78,4 @@ func TestClaudeConfigDir(t *testing.T) {
 	if !info.IsDir() {
 		t.Fatalf("config path is not a directory: %q", dir)
 	}
-}
-
-func TestComposePath(t *testing.T) {
-	// ComposePath looks for docker-compose.yml relative to the test binary,
-	// which won't exist in the test environment. We just verify it returns
-	// an error mentioning the file rather than panicking.
-	_, err := ComposePath()
-	if err != nil {
-		// Expected in test environment — the file won't be next to the test binary.
-		if !strings.Contains(err.Error(), "docker-compose.yml") {
-			t.Fatalf("unexpected error message: %s", err)
-		}
-		return
-	}
-	// If it succeeded (e.g., running tests from repo root in a specific way), that's fine too.
-	t.Log("ComposePath returned successfully")
 }

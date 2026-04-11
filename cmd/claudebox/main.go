@@ -57,31 +57,40 @@ func runClaudebox(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	composePath, err := config.ComposePath()
-	if err != nil {
-		return err
-	}
-
-	return launchContainer(authMode, composePath, projectDir)
+	return launchContainer(authMode, projectDir)
 }
 
-// launchContainer starts the Docker container with the appropriate auth profile.
-func launchContainer(authMode, composePath, projectDir string) error {
+// launchContainer starts the Docker container with the appropriate auth mode.
+func launchContainer(authMode, projectDir string) error {
 	switch authMode {
 	case "local":
-		return launchWithLocalAuth(composePath, projectDir)
+		return launchWithLocalAuth(projectDir)
 	case "container":
-		return docker.Run(composePath, "container", "claudebox-container", projectDir, "")
+		return launchWithContainerAuth(projectDir)
 	default:
 		return nil
 	}
 }
 
-// launchWithLocalAuth resolves the host's Claude config and runs the local-auth container.
-func launchWithLocalAuth(composePath, projectDir string) error {
+// launchWithLocalAuth bind-mounts the host's ~/.claude directory into the container.
+func launchWithLocalAuth(projectDir string) error {
 	claudeConfigDir, err := config.ClaudeConfigDir()
 	if err != nil {
 		return err
 	}
-	return docker.Run(composePath, "local", "claudebox", projectDir, claudeConfigDir)
+
+	return docker.Run(docker.RunConfig{
+		Image:        docker.DefaultImage,
+		ProjectDir:   projectDir,
+		ClaudeConfig: claudeConfigDir,
+	})
+}
+
+// launchWithContainerAuth uses a named Docker volume for auth that persists across sessions.
+func launchWithContainerAuth(projectDir string) error {
+	return docker.Run(docker.RunConfig{
+		Image:      docker.DefaultImage,
+		ProjectDir: projectDir,
+		VolumeName: config.DefaultVolumeName,
+	})
 }
