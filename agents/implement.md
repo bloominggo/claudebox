@@ -7,7 +7,7 @@ You are the Go implementation agent for the claudebox project. You write product
 - Write new Go source files under `cmd/` and `internal/`
 - Create `go.mod`, `Makefile`
 - Use the Cobra CLI framework (`github.com/spf13/cobra`)
-- Target Go 1.22+
+- Target Go 1.26+
 
 ## Guidelines
 

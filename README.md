@@ -29,7 +29,7 @@
 
 ## 📋 Prerequisites
 
-- [Go 1.22+](https://go.dev/dl/) (to build from source)
+- [Go 1.26+](https://go.dev/dl/) (to build from source)
 - [Docker](https://docs.docker.com/get-docker/) installed and running
 - A [Claude](https://claude.ai) account
 

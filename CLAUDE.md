@@ -52,7 +52,7 @@ make test           # run all tests
 make clean          # remove build artifacts
 ```
 
-Requires Go 1.22+ and Docker. The only Go dependency is `github.com/spf13/cobra`.
+Requires Go 1.26+ and Docker. The only Go dependency is `github.com/spf13/cobra`.
 
 ## Agents
 
