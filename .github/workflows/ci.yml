@@ -97,7 +97,7 @@ jobs:
       - name: Test
         run: go test ./...
 
-  # Stage 3: Cross-compile and create a GitHub Release.
+  # Stage 3: Cross-compile binaries and publish Docker image.
   # Only runs on tag pushes (e.g. v1.0.0). Skipped for regular commits and PRs.
   release:
     name: Release
@@ -117,6 +117,8 @@ jobs:
         id: version
         run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
 
+      # --- Go binaries ---
+
       - name: Build all platforms
         run: make build-all VERSION=${{ steps.version.outputs.VERSION }}
 
@@ -126,3 +128,24 @@ jobs:
           name: ${{ steps.version.outputs.VERSION }}
           generate_release_notes: true
           files: build/*
+
+      # --- Docker image ---
+
+      # Log in to Docker Hub using the secrets you configured in GitHub repo settings.
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # Build and push the image with two tags:
+      #   bloominggo/claudebox:v1.0.0  — pinned version for reproducibility
+      #   bloominggo/claudebox:latest   — always points to the newest release
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: docker/
+          push: true
+          tags: |
+            bloominggo/claudebox:${{ steps.version.outputs.VERSION }}
+            bloominggo/claudebox:latest
