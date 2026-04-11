@@ -1,0 +1,29 @@
+services:
+  claudebox:
+    build: .
+    image: claudebox
+    container_name: claudebox
+    stdin_open: true
+    tty: true
+    labels:
+      app: claudebox
+    profiles: ["local"]
+    volumes:
+      - ${PROJECT_DIR:-.}:/home/claude/workspace:rw
+      - ${CLAUDE_CONFIG:-/dev/null}:/home/claude/.claude
+
+  claudebox-container:
+    build: .
+    image: claudebox
+    container_name: claudebox
+    stdin_open: true
+    tty: true
+    labels:
+      app: claudebox
+    profiles: ["container"]
+    volumes:
+      - ${PROJECT_DIR:-.}:/home/claude/workspace:rw
+      - claude-config:/home/claude/.claude
+
+volumes:
+  claude-config:
