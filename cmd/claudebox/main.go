@@ -9,6 +9,10 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// version is set at build time via -ldflags "-X main.version=v1.0.0".
+// Defaults to "dev" for local development builds.
+var version = "dev"
+
 var (
 	useLocalAuth     bool
 	useContainerAuth bool
@@ -26,10 +30,11 @@ func main() {
 // buildRootCommand creates the Cobra root command for claudebox.
 func buildRootCommand() *cobra.Command {
 	return &cobra.Command{
-		Use:   "claudebox [flags] [project-dir]",
-		Short: "Launch Claude Code CLI in a sandboxed Docker container",
-		Args:  cobra.MaximumNArgs(1),
-		RunE:  runClaudebox,
+		Use:     "claudebox [flags] [project-dir]",
+		Short:   "Launch Claude Code CLI in a sandboxed Docker container",
+		Version: version,
+		Args:    cobra.MaximumNArgs(1),
+		RunE:    runClaudebox,
 	}
 }
 

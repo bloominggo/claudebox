@@ -1,0 +1,128 @@
+# Single CI/CD pipeline for claudebox.
+#
+# Stages:
+#   build → test → release
+#
+# Cost optimization for GitHub Free tier (2,000 min/month):
+#   - Regular push to main → Linux only (1 min at 1x = 1 min)
+#   - PR or tag push       → Linux + Windows (full confidence before merge/release)
+#
+# The release stage only runs on tag pushes (v*).
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  # Stage 1: Build on Linux (always runs, cheap at 1x rate).
+  build-linux:
+    name: Build (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build -o claudebox ./cmd/claudebox
+
+  # Stage 1b: Build on Windows (only on PRs and tags, skipped on regular push).
+  # Windows runners cost 2x, so we only use them when it matters.
+  build-windows:
+    name: Build (Windows)
+    if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build -o claudebox.exe ./cmd/claudebox
+
+  # Stage 2: Test on Linux (always runs).
+  test-linux:
+    name: Test (Linux)
+    needs: build-linux
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Test
+        run: go test ./...
+
+  # Stage 2b: Test on Windows (only on PRs and tags).
+  test-windows:
+    name: Test (Windows)
+    needs: build-windows
+    if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Test
+        run: go test ./...
+
+  # Stage 3: Cross-compile and create a GitHub Release.
+  # Only runs on tag pushes (e.g. v1.0.0). Skipped for regular commits and PRs.
+  release:
+    name: Release
+    needs: [test-linux, test-windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Extract version from tag
+        id: version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+
+      - name: Build all platforms
+        run: make build-all VERSION=${{ steps.version.outputs.VERSION }}
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ steps.version.outputs.VERSION }}
+          generate_release_notes: true
+          files: build/*
