@@ -10,7 +10,7 @@ RUN apk add --no-cache \
     && npm install -g @anthropic-ai/claude-code \
     && rm -rf /root/.npm /tmp/*
 
-COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh
 
 RUN adduser -D -s /bin/bash claude \
     && mkdir -p /home/claude/.claude \

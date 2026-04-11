@@ -15,5 +15,9 @@ docker/tmp/
 # Node
 node_modules/
 
+# Go build artifacts
+build/
+*.exe
+
 # Claude Code
 .claude/

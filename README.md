@@ -21,7 +21,7 @@
 
 - 🔒 **Sandboxed**, Claude can't touch your host filesystem beyond the mounted project
 - 🔑 **Flexible auth**, reuse your local credentials or login inside the container; either way, auth persists across sessions
-- 🖥️ **Cross-platform**, works on Windows, Linux, and macOS
+- 🖥️ **Cross-platform**, single Go binary for Windows, Linux, and macOS
 - ⚡ **One command**, just type `claudebox` from anywhere
 - 🪶 **Lightweight**, built on Alpine Linux
 
@@ -29,6 +29,7 @@
 
 ## 📋 Prerequisites
 
+- [Go 1.22+](https://go.dev/dl/) (to build from source)
 - [Docker](https://docs.docker.com/get-docker/) installed and running
 - A [Claude](https://claude.ai) account
 
@@ -39,28 +40,41 @@
 ### 1. Clone the repo
 
 ```bash
-git clone https://github.com/your-username/claudebox.git
+git clone https://github.com/bloominggo/claudebox.git
 cd claudebox
 ```
 
-### 2. Install
+### 2. Build
 
-**Windows:**
-```cmd
-install.cmd
-```
-
-**Linux / macOS:**
 ```bash
-chmod +x install.sh
-./install.sh
+make build
 ```
 
-This adds `claudebox` to your PATH and builds the Docker image.
+This compiles the `claudebox` binary into the `build/` directory.
 
-### 3. Restart your terminal
+To cross-compile for all platforms:
 
-### 4. Run
+```bash
+make build-all
+```
+
+### 3. Install
+
+Option A, install to your `$GOPATH/bin` (must be in your PATH):
+
+```bash
+make install
+```
+
+Option B, copy the binary from `build/` to a directory in your PATH manually.
+
+### 4. Build the Docker image
+
+```bash
+docker build -t claudebox docker/
+```
+
+### 5. Run
 
 ```bash
 claudebox
@@ -105,15 +119,29 @@ Claude will only have access to the directory you mount; everything else on your
 
 ```
 claudebox/
-├── cli/
-│   ├── claudebox        # CLI entry point (Linux/macOS)
-│   └── claudebox.cmd    # CLI entry point (Windows)
+├── cmd/
+│   └── claudebox/
+│       └── main.go              # Cobra CLI entry point
+├── internal/
+│   ├── auth/
+│   │   └── prompt.go            # Auth mode resolution and interactive prompt
+│   ├── config/
+│   │   └── paths.go             # Cross-platform path resolution
+│   └── docker/
+│       └── compose.go           # Docker Compose execution with TTY passthrough
+├── agents/
+│   ├── implement.md             # Implementation agent prompt
+│   ├── test.md                  # Test agent prompt
+│   ├── review.md                # Review agent prompt
+│   └── security.md              # Security audit agent prompt
 ├── docker/
-│   ├── Dockerfile         # Alpine + Node + Claude Code
-│   ├── docker-compose.yml # Service definition
-│   └── entrypoint.sh      # Auto-login on first run
-├── install.sh             # Installer (Linux/macOS)
-├── install.cmd            # Installer (Windows)
+│   ├── Dockerfile               # Alpine + Node + Claude Code
+│   ├── docker-compose.yml       # Service definitions (local + container profiles)
+│   └── entrypoint.sh            # Auth bootstrap + Claude launcher
+├── go.mod
+├── go.sum
+├── Makefile                     # Build, cross-compile, install, test, clean
+├── CLAUDE.md
 ├── LICENSE
 └── README.md
 ```
@@ -122,7 +150,7 @@ claudebox/
 
 ## 🔧 How It Works
 
-1. **`install`**, builds the Docker image and adds `cli/` to your system PATH
+1. **`make build`**, compiles the Go binary for your platform
 2. **`claudebox`**, prompts for an auth mode (or accepts `--local-auth` / `--container-auth`), then runs `docker compose run` with:
    - Your project mounted at `/home/claude/workspace` (read/write)
    - **Local auth**, bind-mounts your host `~/.claude` directory into the container
@@ -134,7 +162,7 @@ claudebox/
 
 ## 🗑️ Uninstall
 
-Remove the PATH entry from your shell config (`~/.bashrc`, `~/.zshrc`) or Windows user PATH, then:
+Remove the `claudebox` binary from your PATH, then:
 
 ```bash
 docker rmi claudebox
