@@ -1,0 +1,6 @@
+# Require owner review for security-sensitive paths
+/.github/    @bloominggo
+/docker/     @bloominggo
+Makefile     @bloominggo
+go.mod       @bloominggo
+go.sum       @bloominggo
