@@ -44,6 +44,14 @@ jobs:
       - name: Build
         run: go build -o claudebox ./cmd/claudebox
 
+      - name: Trivy filesystem scan (Go dependencies)
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: 1
+
   # Stage 1b: Build on Windows (only on PRs and tags, skipped on regular push).
   # Windows runners cost 2x, so we only use them when it matters.
   build-windows:
@@ -146,10 +154,27 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # Build and push the image with two tags:
+      # Build the image locally first, scan it, then push only if clean.
+      - name: Build Docker image
+        uses: docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f # v7.1.0
+        with:
+          context: docker/
+          push: false
+          load: true
+          tags: bloominggo/claudebox:scan
+
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          scan-type: image
+          image-ref: bloominggo/claudebox:scan
+          severity: CRITICAL,HIGH
+          exit-code: 1
+
+      # Push the image with two tags:
       #   bloominggo/claudebox:v1.0.0  — pinned version for reproducibility
       #   bloominggo/claudebox:latest   — always points to the newest release
-      - name: Build and push Docker image
+      - name: Push Docker image
         uses: docker/build-push-action@bcafcacb16a39f128d818304e6c9c0c18556b85f # v7.1.0
         with:
           context: docker/
