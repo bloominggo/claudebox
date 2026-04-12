@@ -51,6 +51,7 @@ jobs:
           scan-ref: .
           severity: CRITICAL,HIGH
           exit-code: 1
+          trivyignores: .trivyignore
 
   # Stage 1b: Build on Windows (only on PRs and tags, skipped on regular push).
   # Windows runners cost 2x, so we only use them when it matters.
@@ -170,6 +171,7 @@ jobs:
           image-ref: bloominggo/claudebox:scan
           severity: CRITICAL,HIGH
           exit-code: 1
+          trivyignores: .trivyignore
 
       # Push the image with two tags:
       #   bloominggo/claudebox:v1.0.0  — pinned version for reproducibility
