@@ -1,4 +1,4 @@
-FROM node:22-alpine@sha256:4d64b49e6c891c8fc821007cb1cdc6c0db7773110ac2c34bf2e6960adef62ed3
+FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
 
 RUN apk upgrade --no-cache \
     && apk add --no-cache \
@@ -8,7 +8,7 @@ RUN apk upgrade --no-cache \
     openssh-client \
     python3 \
     ripgrep \
-    && npm install -g @anthropic-ai/claude-code@2.1.104 \
+    && npm install -g @anthropic-ai/claude-code@2.1.332 \
     && rm -rf /root/.npm /tmp/*
 
 COPY --chmod=755 entrypoint.sh /usr/local/bin/entrypoint.sh

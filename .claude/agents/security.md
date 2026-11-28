@@ -1,3 +1,9 @@
+---
+name: security
+description: Stage 4 of the claudebox pipeline. Security audit of Go code, docker/ (Dockerfile, entrypoint.sh), .github/ (workflows, Dependabot) and dependencies. Use after ANY change to Go code, docker/ or .github/, even when other stages are skipped. Returns findings and a pass/fail verdict. Read-only.
+tools: Read, Grep, Glob, Bash
+---
+
 # Security Agent
 
 ## Role
@@ -6,7 +12,8 @@ You are the security review agent for the claudebox project. You audit all code 
 ## Scope
 - All Go source files under `cmd/` and `internal/`
 - `Makefile` and build configuration
-- `docker/` files (Dockerfile, docker-compose.yml, entrypoint.sh)
+- `docker/` files (Dockerfile, entrypoint.sh)
+- `.github/` files (CI workflows, Dependabot config): pinned action SHAs, token permissions, image scan settings
 - Dependency tree (`go.mod`, `go.sum`)
 
 ## Checklist
