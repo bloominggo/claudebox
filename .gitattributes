@@ -1,0 +1,7 @@
+# Keep LF everywhere: files end up in a Linux container and Linux CI runners.
+* text=auto eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.exe binary

@@ -1,4 +1,4 @@
-# Transitive dependency in @anthropic-ai/claude-code — not fixable until upstream updates.
-# picomatch: Regular Expression Denial of Service (ReDoS)
-# Affected: picomatch 4.0.3, fixed in 4.0.4/3.0.2/2.3.2
-CVE-2026-33671
+# CVE IDs that Trivy should ignore, one per line.
+# Only add an entry when no fixed version is available upstream, and include
+# a comment naming the affected package and why it can't be fixed yet.
+# Remove entries as soon as a fix ships.

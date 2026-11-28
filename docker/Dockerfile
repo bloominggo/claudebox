@@ -8,6 +8,7 @@ RUN apk upgrade --no-cache \
     openssh-client \
     python3 \
     ripgrep \
+    && npm install -g npm@11.21.3 \
     && npm install -g @anthropic-ai/claude-code@2.1.332 \
     && rm -rf /root/.npm /tmp/*
 
