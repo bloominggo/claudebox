@@ -106,7 +106,7 @@ claudebox/
 │   │   └── paths.go             # Cross-platform path and config resolution
 │   └── docker/
 │       └── run.go               # Docker run execution with TTY passthrough
-├── agents/
+├── .claude/agents/          # Claude Code subagents (pipeline stages)
 │   ├── implement.md             # Implementation agent prompt
 │   ├── test.md                  # Test agent prompt
 │   ├── review.md                # Review agent prompt
@@ -201,7 +201,7 @@ This automatically:
 
 ### Agent pipeline
 
-The project uses agent prompt files in `agents/` for AI-assisted development:
+The project uses Claude Code subagents in `.claude/agents/` for AI-assisted development:
 
 ```
 implement → test → review → security

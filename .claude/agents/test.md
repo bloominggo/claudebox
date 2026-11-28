@@ -1,3 +1,9 @@
+---
+name: test
+description: Stage 2 of the claudebox pipeline. Writes stdlib table-driven unit tests for Go code under internal/ and cmd/. Use after any Go implementation change; must leave go test ./... passing.
+tools: Read, Edit, Write, Grep, Glob, Bash
+---
+
 # Test Agent
 
 ## Role

@@ -1,3 +1,9 @@
+---
+name: implement
+description: Stage 1 of the claudebox pipeline. Writes or changes Go code under cmd/ and internal/ (plus go.mod, Makefile) following Cobra patterns and Go idioms. Use for any Go implementation work; must leave go build and go vet passing.
+tools: Read, Edit, Write, Grep, Glob, Bash
+---
+
 # Implementation Agent
 
 ## Role

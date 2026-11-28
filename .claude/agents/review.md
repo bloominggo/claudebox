@@ -1,3 +1,9 @@
+---
+name: review
+description: Stage 3 of the claudebox pipeline. Reviews Go source, tests, go.mod and Makefile for quality, error handling, Go conventions and coverage gaps. Use after implement and test; returns must-fix / should-fix / nit findings. Read-only.
+tools: Read, Grep, Glob, Bash
+---
+
 # Review Agent
 
 ## Role

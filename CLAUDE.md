@@ -66,18 +66,18 @@ The CI workflow automatically builds binaries, creates a GitHub Release, and pub
 
 ## Agents
 
-Agent prompt files live in `agents/`. They define the role, scope, and expected output for each stage of the development pipeline.
+The pipeline stages are Claude Code subagents in `.claude/agents/`. Each one defines the role, scope, checklist and expected output for its stage.
 
 | Agent | File | Purpose |
 |---|---|---|
-| Implementer | `agents/implement.md` | Writes Go source code following Cobra patterns and Go idioms |
-| Tester | `agents/test.md` | Writes unit tests using stdlib `testing`, table-driven where appropriate |
-| Reviewer | `agents/review.md` | Reviews code quality, error handling, Go conventions, coverage gaps |
-| Security | `agents/security.md` | Audits for command injection, path traversal, dependency vulns, Docker risks |
+| Implementer | `.claude/agents/implement.md` | Writes Go source code following Cobra patterns and Go idioms |
+| Tester | `.claude/agents/test.md` | Writes unit tests using stdlib `testing`, table-driven where appropriate |
+| Reviewer | `.claude/agents/review.md` | Reviews code quality, error handling, Go conventions, coverage gaps |
+| Security | `.claude/agents/security.md` | Audits Go code, Docker config, CI workflows and dependencies; gives a pass/fail verdict |
 
-### Pipeline
+### Pipeline (mandatory)
 
-Execute agents in this order. Each agent's output feeds into the next:
+Before making ANY change to the repo (Go code, `docker/` files, CI workflows, Dependabot config, `Makefile`, `go.mod`), follow this pipeline. Each stage's output feeds into the next:
 
 ```
 implement → test → review → security
@@ -86,4 +86,10 @@ implement → test → review → security
 1. **Implementer** writes all Go code, verifies it compiles
 2. **Tester** writes tests for the implemented code, verifies they pass
 3. **Reviewer** reviews both source and test code, produces findings to fix
-4. **Security** audits the full codebase and Docker config, produces a pass/fail verdict
+4. **Security** audits the full codebase, Docker and CI config, produces a pass/fail verdict
+
+Rules:
+- Run each stage with its subagent from `.claude/agents/`, in order.
+- If a stage doesn't apply to the change (for example, no Go code changed), say which stage is skipped and why.
+- Never skip the **Security** stage for changes to Go code, `docker/` or `.github/`.
+- Don't call a change finished until Security returns **pass**.
